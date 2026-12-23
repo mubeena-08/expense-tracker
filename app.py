@@ -71,6 +71,10 @@ if st.session_state.expenses:
     st.divider()
 
     st.metric("Total Expenses", f"Rs. {total:.2f}")
+    st.metric(
+    "Number of Expenses",
+    len(st.session_state.expenses)
+)
 
 else:
     st.info("No expenses added yet.")
