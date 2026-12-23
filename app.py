@@ -10,6 +10,7 @@ if "expenses" not in st.session_state:
     st.session_state.expenses = []
 
 st.title("💰 My Expense Tracker")
+st.success("Welcome to your personal finance dashboard!")
 st.write("Manage your daily expenses easily!")
 
 st.subheader("Add New Expense")
