@@ -53,7 +53,7 @@ def home():
 
     <body style="font-family:Arial; margin:40px">
 
-        <h1>My Expense Tracker</h1>
+        <h1>My Personal Expense Tracker - Version 2</h1>
 
         <h3>Add New Expense</h3>
 
