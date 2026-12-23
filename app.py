@@ -1,101 +1,75 @@
 
-from flask import Flask, request, redirect
-from markupsafe import escape
+import streamlit as st
 
-app = Flask(__name__)
+st.set_page_config(
+    page_title="Expense Tracker",
+    page_icon="💰"
+)
 
-expenses = []
+if "expenses" not in st.session_state:
+    st.session_state.expenses = []
 
-@app.route("/", methods=["GET", "POST"])
-def home():
+st.title("💰 My Expense Tracker")
+st.write("Manage your daily expenses easily!")
 
-    if request.method == "POST":
+st.subheader("Add New Expense")
 
-        name = request.form.get("name", "").strip()
-        amount = request.form.get("amount", "")
-        category = request.form.get("category", "").strip()
+with st.form("expense_form"):
 
-        try:
-            amount = float(amount)
+    name = st.text_input("Expense Name")
 
-            if name and category and amount > 0:
-                expenses.append({
-                    "name": name,
-                    "amount": amount,
-                    "category": category
-                })
+    amount = st.number_input(
+        "Amount (Rs.)",
+        min_value=0.0,
+        step=10.0
+    )
 
-        except ValueError:
-            pass
+    category = st.selectbox(
+        "Category",
+        ["Food", "Travel", "Shopping", "Education", "Others"]
+    )
 
-        return redirect("/")
+    submit = st.form_submit_button("Add Expense")
 
-    total = sum(item["amount"] for item in expenses)
+    if submit:
+        if name.strip() and amount > 0:
+            st.session_state.expenses.append({
+                "name": name,
+                "amount": amount,
+                "category": category
+            })
+            st.success("Expense added successfully!")
+        else:
+            st.warning("Enter expense name and amount.")
 
-    items = ""
+st.divider()
 
-    for i, item in enumerate(expenses):
+st.subheader("My Expense List")
 
-        items += f"""
-        <li>
-            {escape(item['name'])} -
-            Rs. {item['amount']:.2f}
-            ({escape(item['category'])})
-            <a href="/delete/{i}">Delete</a>
-        </li>
-        """
+total = 0
 
-    return f"""
-    <html>
-    <head>
-        <title>Expense Tracker</title>
-    </head>
+if st.session_state.expenses:
 
-    <body style="font-family:Arial; margin:40px">
-    <p>Welcome! Manage your daily expenses easily.</p>
+    for i, expense in enumerate(st.session_state.expenses):
 
-        <h1>My Personal Expense Tracker - Version 2</h1>
+        col1, col2, col3 = st.columns([3, 2, 1])
 
-        <h3>Add New Expense</h3>
+        with col1:
+            st.write(expense["name"])
 
-        <form method="post">
+        with col2:
+            st.write("Rs.", expense["amount"])
 
-            <input name="name"
-            placeholder="Expense name" required>
+        with col3:
+            if st.button("Delete", key=f"delete_{i}"):
+                st.session_state.expenses.pop(i)
+                st.rerun()
 
-            <input name="amount"
-            type="number" step="0.01"
-            placeholder="Amount" required>
+        total += expense["amount"]
 
-            <input name="category"
-            placeholder="Category" required>
+    st.divider()
 
-            <button type="submit">
-                Add Expense
-            </button>
+    st.metric("Total Expenses", f"Rs. {total:.2f}")
 
-        </form>
-
-        <h2>Expense List</h2>
-
-        <ul>
-            {items}
-        </ul>
-
-        <h2>Total Expense: Rs. {total:.2f}</h2>
-
-    </body>
-    </html>
-    """
-
-@app.route("/delete/<int:index>")
-def delete(index):
-
-    if 0 <= index < len(expenses):
-        expenses.pop(index)
-
-    return redirect("/")
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+else:
+    st.info("No expenses added yet.")
